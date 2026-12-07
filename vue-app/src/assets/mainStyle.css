@@ -1266,6 +1266,11 @@ nav a.router-link-exact-active {
   font-weight: bold;
   min-width: 80px;
 }
+.popup-link {
+  display: inline-block;
+  margin-right: 10px;
+  text-decoration: none;
+}
 .popup-ok-button:active {
   background: var(--yellow);
 }

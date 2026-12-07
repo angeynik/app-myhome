@@ -27,6 +27,7 @@ function makeStore(send = jest.fn().mockResolvedValue(LOGIN_OK)) {
       config: { namespaced: true, mutations: { RESET: resets.config } },
       video: { namespaced: true, mutations: { RESET: resets.video } },
       scenarios: { namespaced: true, mutations: { RESET: resets.scenarios } },
+      service: { namespaced: true, state: () => ({ info: null }), mutations: { SET(st, info) { st.info = info; }, RESET(st) { st.info = null; } } },
       dropdown: { namespaced: true, actions: { hide: resets.dropdown } },
       popup: { namespaced: true, actions: { show: jest.fn() } },
     },
@@ -164,4 +165,14 @@ describe('auth: восстановление сессии (resume)', () => {
     expect(user).toMatchObject({ username: 'testuser', dID: 'igumen' });
     expect(store.state.auth.token).toBe('test-token');
   });
+});
+
+test('loginSuccess.service (демо-период и ТО) попадает в модуль service, выход очищает', async () => {
+  const info = { now: 1, demo: { endsAt: 2 }, maintenance: null };
+  const made = makeStore(jest.fn().mockResolvedValue({ ...LOGIN_OK, payload: { ...LOGIN_OK.payload, service: info } }));
+  const store = made.store || made;
+  await store.dispatch('auth/login', { username: 'u', password: 'p' });
+  expect(store.state.service.info).toEqual(info);
+  await store.dispatch('auth/clearSession');
+  expect(store.state.service.info).toBeNull();
 });

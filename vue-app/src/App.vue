@@ -11,7 +11,8 @@
       :visiblePopup="popupIsVisible"
       :message="popupMessage"
       :type="popupType"
-      @close="hidePopup"
+      :link="popupLink"
+      @close="closePopup"
     />
 
     <!-- Уведомления по условиям: непрочитанные — по одному, свежие первыми -->
@@ -35,6 +36,9 @@ import PopupMenu from '@/components/PopupMenu.vue';
 import MenuDropdown from '@/components/MenuDropdown.vue';
 import SensorIconSprite from '@/components/SensorIconSprite.vue';
 import NotificationPopup from '@/components/NotificationPopup.vue';
+import { MAINTENANCE_POPUP } from '@/store/modules/service.js';
+
+const MAINTENANCE_CHECK_MS = 60 * 60 * 1000;
 
 export default {
   name: 'App',
@@ -46,6 +50,9 @@ export default {
       popupIsVisible: 'popup/popupIsVisible',
       popupMessage: 'popup/popupMessage',
       popupType: 'popup/popupType',
+      popupLink: 'popup/popupLink',
+      popupKey: 'popup/popupKey',
+      maintenance: 'service/maintenance',
       dropdownIsVisible: 'dropdown/isVisible',
       dropdownMenuItems: 'dropdown/menuItems',
       dropdownAnchorEl: 'dropdown/anchorEl',
@@ -62,11 +69,38 @@ export default {
         if (value) this.initSession();
       },
     },
+    // Напоминание о ТО: после входа и когда освободился попап
+    maintenance() { this.checkMaintenance(); },
+    popupIsVisible(visible) { if (!visible) this.checkMaintenance(); },
+  },
+
+  mounted() {
+    // capture: нажатие учитывается, даже если компонент остановит всплытие
+    document.addEventListener('click', this.onAnyClick, true);
+    // Панель может быть открыта неделями: дата ТО наступает без повторного входа
+    this.maintenanceTimer = setInterval(this.checkMaintenance, MAINTENANCE_CHECK_MS);
+  },
+
+  beforeUnmount() {
+    document.removeEventListener('click', this.onAnyClick, true);
+    clearInterval(this.maintenanceTimer);
   },
 
   methods: {
     ...mapActions('popup', { hidePopup: 'hide' }),
     ...mapActions('dropdown', { hideDropdown: 'hide' }),
+    ...mapActions('service', ['handleClick', 'checkMaintenance', 'ackMaintenance']),
+
+    // Окончание демо — при каждом нажатии, кроме кнопок самого попапа (иначе его не закрыть)
+    onAnyClick(event) {
+      if (event.target.closest?.('.popup-overlay:not(.notification-popup)')) return;
+      this.handleClick();
+    },
+
+    closePopup() {
+      if (this.popupKey === MAINTENANCE_POPUP) this.ackMaintenance();
+      this.hidePopup();
+    },
 
     async initSession() {
       try {

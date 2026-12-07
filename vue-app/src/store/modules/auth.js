@@ -135,6 +135,7 @@ export default {
       commit('AUTH_SUCCESS', {
         token, user: userData, dID, level: userlevel, mustChangePassword,
       });
+      commit('service/SET', payload.service, { root: true }); // демо-период и ТО
       dispatch('scheduleRefresh');
       return userData;
     },
@@ -283,6 +284,7 @@ export default {
       commit('video/RESET', null, { root: true });
       commit('notifications/RESET', null, { root: true });
       commit('scenarios/RESET', null, { root: true });
+      commit('service/RESET', null, { root: true });
       dispatch('dropdown/hide', null, { root: true });
     },
 

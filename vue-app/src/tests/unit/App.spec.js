@@ -36,9 +36,10 @@ function setup({ authenticated = false, failInit = false } = {}) {
       auth: { namespaced: true, actions: { logout: actions.logout } },
       popup: {
         namespaced: true,
-        getters: { popupIsVisible: () => false, popupMessage: () => '', popupType: () => 'info' },
+        getters: { popupIsVisible: () => false, popupMessage: () => '', popupType: () => 'info', popupLink: () => null, popupKey: () => '' },
         actions: { show: actions.popupShow, hide: actions.popupHide },
       },
+      service: { namespaced: true, getters: { maintenance: () => null }, actions: { handleClick: jest.fn(), checkMaintenance: jest.fn(), ackMaintenance: jest.fn() } },
       dropdown: {
         namespaced: true,
         getters: { isVisible: () => false, menuItems: () => [], anchorEl: () => null },

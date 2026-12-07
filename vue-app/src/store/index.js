@@ -15,6 +15,7 @@ import appearance from './modules/appearance';
 import video from './modules/video';
 import notifications from './modules/notifications';
 import scenarios from './modules/scenarios';
+import service from './modules/service';
 
 // Поля payload → ключи localStorage (выбор пользователя переживает перезагрузку)
 const PERSISTED_PAYLOAD_KEYS = {
@@ -49,6 +50,7 @@ const store = createStore({
     video,
     notifications,
     scenarios,
+    service,
   },
 
   mutations: {

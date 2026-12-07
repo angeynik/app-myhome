@@ -9,6 +9,14 @@
       </div>
       <div class="popup-message">{{ message }}</div>
       <div class="popup-footer">
+        <a
+          v-if="link"
+          class="popup-ok-button popup-link"
+          :href="link.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          @click="closePopup"
+        >{{ link.label }}</a>
         <button class="popup-ok-button" @click="closePopup">OK</button>
       </div>
     </div>
@@ -33,6 +41,7 @@ export default {
       default: 'info',
       validator: (value) => Object.keys(TITLES).includes(value),
     },
+    link: { type: Object, default: null }, // { url, label }
   },
   emits: ['close'],
   computed: {

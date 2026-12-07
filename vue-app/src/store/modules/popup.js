@@ -20,18 +20,24 @@ export default {
     messagePopup: '',
     typePopup: 'info',
     durationPopup: DEFAULT_DURATION,
+    linkPopup: null, // { url, label } — кнопка-ссылка
+    keyPopup: '',    // кто показал: чтобы отличить закрытие своего окна
   }),
 
   mutations: {
-    SHOW(state, { message, type, duration }) {
+    SHOW(state, { message, type, duration, link, key }) {
       state.visiblePopup = true;
       state.messagePopup = message;
       state.typePopup = type || 'info';
       state.durationPopup = duration !== undefined ? duration : DEFAULT_DURATION;
+      state.linkPopup = link || null;
+      state.keyPopup = key || '';
     },
     HIDE(state) {
       state.visiblePopup = false;
       state.messagePopup = '';
+      state.linkPopup = null;
+      state.keyPopup = '';
     },
   },
 
@@ -65,5 +71,7 @@ export default {
     popupMessage:   (state) => state.messagePopup,
     popupType:      (state) => state.typePopup,
     popupDuration:  (state) => state.durationPopup,
+    popupLink:      (state) => state.linkPopup,
+    popupKey:       (state) => state.keyPopup,
   },
 };
